@@ -15,7 +15,7 @@ header() {
  printf '  Debian 13 · amd64 · %s GiB RAM · %s\n\n' "$RAM" "$CPU"
 }
 choose() {
- local title=$1 max=$2 single=$3 menu=$4 input n valid
+ local max=$1 single=$2 title=$3 menu=$4 input n valid
  while :; do
   header "$title"; printf '%s\n [0] Skip / keep current\n' "$menu"
   read -r -p ' Select options: ' input || exit 1
@@ -29,7 +29,7 @@ choose() {
   if ((valid)) && (( ${#seen[@]} > 0 )) && ! { [[ -n ${seen[0]+x} ]] && ((${#seen[@]}>1)); } && ! { ((single && ${#seen[@]}>1)); }; then
    pick=()
    for ((n=0;n<=max;n++)); do [[ -n ${seen[$n]+x} ]] && pick+=("$n"); done
-   return
+   return 0
   fi
   echo 'Invalid selection.'
  done
