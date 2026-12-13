@@ -46,3 +46,10 @@ The theme candidates still require runtime compatibility testing. Some URLs were
 ## Maintenance
 
 Pin upstream versions after testing, review third-party signing key fingerprints independently, and test on clean Debian 13 installations before marking a release stable. Do not mix Debian suites to force an installation.
+
+## GRUB theme sources
+
+- Tela, Vimix, Stylish, WhiteSur: https://github.com/vinceliuice/grub2-themes
+- Catppuccin: https://github.com/catppuccin/grub
+- Minegrub: https://github.com/Lxtharia/minegrub-theme
+- Fallout: https://github.com/shvchk/fallout-grub-theme
