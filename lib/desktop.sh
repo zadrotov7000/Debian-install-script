@@ -7,7 +7,8 @@ dux_repo() {
 }
 wm() {
  case "$1" in
- niri) apt_i -t trixie-backports niri || apt_first niri || pac niri ;;
+ niri) if command -v niri >/dev/null; then return 0; fi
+  apt_i -t trixie-backports niri || apt_i niri || { dux_repo && apt_i niri; } || pac niri ;;
  hyprland) apt_i -t trixie-backports hyprland || apt_first hyprland ;;
  mango) if command -v mango >/dev/null; then return 0; fi
   apt_first mangowm mangowc || { dux_repo && apt_first mangowm mangowc; } ||
@@ -113,8 +114,7 @@ login_shell() {
  if yesno "Set $sh as your login shell"; then sudo chsh -s "$bin" "$USER"; fi
 }
 starship_setup() {
- if apt_candidate starship; then apt_i starship || return 1
- else manual 'Starship: https://starship.rs/guide/'; return 1; fi
+ apt_i starship || return 1
  echo 'Initialize Starship in the shell startup file; existing prompt settings preserved.'
 }
 ohmyzsh() {
