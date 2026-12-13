@@ -2,8 +2,29 @@
 # Catalog of upstream installers and desktop integrations.
 dux_repo() {
  local name=dux-repo baseurl=https://download.opensuse.org/repositories/home:/duxlabs-dev:/dux-repo/Debian_13/
- repo_key "$name" "${baseurl}Release.key" "deb [signed-by=/etc/apt/keyrings/$name.gpg] $baseurl /" &&
- sudo apt-get update
+ local keyurl=https://download.opensuse.org/repositories/home:duxlabs-dev:dux-repo/Debian_13/Release.key
+ local file managed="/etc/apt/sources.list.d/$name.list"
+ # Reuse an existing upstream source rather than creating duplicate Signed-By entries.
+ for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+  [[ -f $file && $file != "$managed" ]] || continue
+  if grep -Eq '^[[:space:]]*(deb[[:space:]]|URIs:[[:space:]]).*download\.opensuse\.org/repositories/home:/*duxlabs-dev:/*dux-repo/Debian_13/' "$file"; then
+   if [[ -f $managed ]]; then
+    echo "Duplicate Dux sources: $file and $managed. Review before continuing."
+    return 1
+   fi
+   echo "Reusing existing Dux source: $file"
+   sudo apt-get update --error-on=any
+   return $?
+  fi
+ done
+ # The official key URL uses the colon-only OBS path. The source URL uses slashes.
+ # Restrict to amd64: this installer enables i386 for gaming, but Dux is native-only here.
+ repo_key "$name" "$keyurl" "deb [arch=amd64 signed-by=/etc/apt/keyrings/$name.gpg] $baseurl /" || {
+  echo 'Dux repository key setup failed or was declined.'; return 1;
+ }
+ sudo apt-get update --error-on=any || {
+  echo 'APT index refresh failed. Check the errors above.'; return 1;
+ }
 }
 wm() {
  case "$1" in
@@ -11,8 +32,14 @@ wm() {
   # Prefer binary packages; compilation is an explicit fallback.
   if apt_candidate niri && apt_i niri && command -v niri >/dev/null; then return 0; fi
   echo 'Trying the official Dux Labs binary package repository for Debian 13.'
-  if dux_repo && apt_i niri && command -v niri >/dev/null; then return 0; fi
-  apt-cache policy niri
+  if dux_repo; then
+   apt-cache policy niri niri-git
+   if apt_candidate niri && apt_i niri && command -v niri >/dev/null; then return 0; fi
+   if apt_candidate niri-git && yesno 'Try prebuilt Niri development package (niri-git) instead'; then
+    if apt_i niri-git && command -v niri >/dev/null; then return 0; fi
+   fi
+  fi
+  apt-cache policy niri niri-git
   echo 'No usable Niri binary installed. Review the APT errors above.'
   echo 'Pacstall may compile Niri from source and take a long time.'
   if command -v pacstall >/dev/null && yesno 'Fall back to building Niri with Pacstall'; then
