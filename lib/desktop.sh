@@ -55,7 +55,7 @@ wm() {
  i3) apt_i i3 xorg ;;
  esac
 }
-wm_base() { apt_i xwayland xdg-desktop-portal xdg-desktop-portal-gtk polkitd dbus-user-session foot thunar network-manager; }
+wm_base() { apt_i xwayland xdg-desktop-portal xdg-desktop-portal-gtk polkitd dbus-user-session foot network-manager; }
 set_dm() {
  local p=$1
  if [[ $p == greetd ]]; then
