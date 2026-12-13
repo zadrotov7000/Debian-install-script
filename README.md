@@ -73,7 +73,7 @@ Existing disk swap is preserved. New swapfiles are only created on ext4/XFS with
 - `--dry-run` displays the plan without installing packages. `--check` validates shell/Python syntax; it does not prove installation success.
 - A failed package is listed at the end. Critical setup failures stop subsequent operations. No automatic reboot.
 
-Logs: `~/.local/state/debian-setup/`.
+Stage logs: `~/.local/state/debian-setup/` (start time and exit status for each job). Interactive package managers and editors use the terminal directly, so their full output is not captured in this log. APT retains its own logs under `/var/log/apt/`.
 
 ## Upstream sources
 
