@@ -4,6 +4,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 bash "$ROOT/install.sh" --check
 source "$ROOT/lib/common.sh"
 source "$ROOT/lib/system.sh"
+for fn in disk_swap swap_sizes verify_system bootloader; do declare -F "$fn" >/dev/null; done
 choose 13 0 Test 'menu' < <(printf '1 5 10 5\n')
 [[ "${pick[*]}" == '1 5 10' ]]
 choose 13 0 Test 'menu' < <(printf 'bad\n0 3\n13 2\n')
