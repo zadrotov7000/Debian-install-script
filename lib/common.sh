@@ -77,6 +77,15 @@ base() {
 }
 pac_setup() { command -v pacstall >/dev/null || upstream https://pacstall.dev/q/install sudo bash; }
 system_update() { sudo apt-get upgrade -y --no-remove; }
+# Preserve stdin, stdout and stderr as terminal streams for editors, debconf
+# and upstream installers. A tee pipeline breaks terminal detection.
+run_terminal_job() {
+ local saved='' rc
+ if [[ -t 0 ]]; then saved=$(stty -g <&0 2>/dev/null) || saved=''; fi
+ if (eval "$1"); then rc=0; else rc=$?; fi
+ if [[ -n $saved ]]; then stty "$saved" <&0 2>/dev/null || true; fi
+ return "$rc"
+}
 run_jobs() {
  local i total=${#jobs[@]} pct bar j rc
  mkdir -p "$STATE" || return 1
@@ -89,8 +98,9 @@ run_jobs() {
   for ((j=0;j<20;j++)); do if ((j<pct/5)); then bar+=█; else bar+=░; fi; done
   printf '\n%s[%s] %d%%  %s%s\n' "$R" "$bar" "$pct" "${labels[i]}" "$N"
   # Job strings come only from the fixed menu catalog, never from free-form input.
-  eval "${jobs[i]}" 2>&1 | tee -a "$LOG"
-  rc=${PIPESTATUS[0]}
+  printf '%s START %s\n' "$(date -Is)" "${labels[i]}" >> "$LOG"
+  if run_terminal_job "${jobs[i]}"; then rc=0; else rc=$?; fi
+  printf '%s EXIT %d %s\n' "$(date -Is)" "$rc" "${labels[i]}" >> "$LOG"
   if ((rc)); then
    failed+=("${labels[i]}"); printf '%s! Failed or deferred%s\n' "$Y" "$N"
    if ((i<3)); then echo 'Critical setup failed. Stopping.'; break; fi
