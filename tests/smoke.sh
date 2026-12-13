@@ -16,3 +16,20 @@ for record in '2 1024 4' '4 2048 4' '8 4096 4' '16 4096 4' '32 8192 2'; do
  [[ "$Z" == "$expected_z" && "$S" == "$expected_s" ]]
 done
 echo 'Menu and swap smoke tests passed.'
+
+# Reproduce the terminal requirement without installing any packages.
+python3 - "$ROOT" <<'PY'
+import os, pty, subprocess, sys
+root = sys.argv[1]
+master, slave = pty.openpty()
+try:
+    result = subprocess.run(
+        ['bash', '-c', 'source "$1/lib/common.sh"; run_terminal_job "test -t 0 && test -t 1 && test -t 2" || exit 1; run_terminal_job "exit 7"; test "$?" -eq 7', 'bash', root],
+        stdin=slave, stdout=slave, stderr=slave, timeout=10)
+    if result.returncode:
+        raise SystemExit("Interactive job test failed")
+finally:
+    os.close(slave)
+    os.close(master)
+print("Interactive terminal and exit status tests passed.")
+PY
