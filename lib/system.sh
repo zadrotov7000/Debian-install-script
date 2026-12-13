@@ -75,8 +75,50 @@ zram() {
  echo 'ZRAM settings apply after reboot; existing active swap not stopped.'
 }
 disk_swap() {
- local gib=$1 free fs path=/swapfile-debian-setup
- if swapon --noheadings --show=NAME | grep -qv '^/dev/zram'; then echo 'Existing disk swap kept.'; return 0; fi
+ local gib=$1 free fs active path=/swapfile-debian-setup
+ active=$(sudo swapon --noheadings --show=NAME) || return 1
+ if grep -qE '^[[:space:]]*[^[:space:]]+' <<< "$active" && grep -qvE '^[[:space:]]*/dev/zram|^[[:space:]]* echo 'Existing disk swap kept.'; return 0; fi
+ if awk '!/^#/ && $3=="swap" {found=1} END{exit !found}' /etc/fstab; then echo 'Existing fstab swap kept.'; return 0; fi
+ [[ ! -e $path && ! -L $path ]] || { echo 'Existing path not overwritten.'; return 1; }
+ fs=$(findmnt -no FSTYPE /)
+ [[ $fs == ext4 || $fs == xfs ]] || { manual 'Swapfile supports ext4/XFS only'; return 1; }
+ free=$(df --output=avail -B1G / | tail -1)
+ ((free>=gib+3)) || { echo 'Not enough free space (3 GiB reserve).'; return 1; }
+ sudo install -m 600 /dev/null "$path" &&
+ sudo dd if=/dev/zero of="$path" bs=1M count=$((gib*1024)) status=progress &&
+ sudo mkswap "$path" && sudo swapon -p 10 "$path" || return 1
+ printf '%s none swap sw,pri=10 0 0\n' "$path" | sudo tee -a /etc/fstab >/dev/null
+}
+swap_sizes() {
+ if ((RAM<=2)); then Z=1024; S=4
+ elif ((RAM<=4)); then Z=2048; S=4
+ elif ((RAM<=8)); then Z=4096; S=4
+ elif ((RAM<=16)); then Z=4096; S=4
+ else Z=8192; S=2; fi
+}
+trim() { sudo systemctl enable --now fstrim.timer; }
+pipewire_setup() { apt_i pipewire-audio wireplumber; }
+bluetooth_setup() { apt_i bluez blueman && sudo systemctl enable bluetooth.service; }
+bootloader() {
+ case "$1" in
+ grub) if command -v update-grub >/dev/null; then sudo update-grub; else manual 'GRUB not installed: identify the correct disk and ESP first'; fi ;;
+ systemd-boot|refind) manual "Migration to $1 requires manual review of the ESP and existing OS boot entries. No boot changes made." ;;
+ esac
+}
+verify_system() {
+ local rc=0 k
+ if command -v dkms >/dev/null; then
+  dkms status
+  for k in /lib/modules/*; do
+   [[ -d $k/build ]] || continue
+   sudo dkms autoinstall -k "${k##*/}" || rc=1
+  done
+ fi
+ sudo update-initramfs -u -k all || rc=1
+ if command -v update-grub >/dev/null; then sudo update-grub || rc=1; fi
+ return "$rc"
+}
+ <<< "$active"; then echo 'Existing disk swap kept.'; return 0; fi
  if awk '!/^#/ && $3=="swap" {found=1} END{exit !found}' /etc/fstab; then echo 'Existing fstab swap kept.'; return 0; fi
  [[ ! -e $path && ! -L $path ]] || { echo 'Existing path not overwritten.'; return 1; }
  fs=$(findmnt -no FSTYPE /)
