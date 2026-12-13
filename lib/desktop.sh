@@ -65,9 +65,52 @@ set_dm() {
  printf '%s shared/default-x-display-manager select %s\n' "$p" "$p" | sudo debconf-set-selections || return 1
  apt_i "$p" && sudo dpkg-reconfigure -f noninteractive "$p"
 }
+# Fresh installs have not yet started a compositor session. Seed a full,
+# version-compatible Niri config without starting the graphical session.
+ensure_niri_config() (
+ local target="${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl"
+ local version tag candidate source
+ command -v niri >/dev/null || return 1
+ if [[ -s $target ]]; then return 0; fi
+ if [[ -e $target || -L $target ]]; then
+  manual "Existing empty or linked Niri config: $target; not overwriting."
+  return 1
+ fi
+ mkdir -p -- "$(dirname -- "$target")" || return 1
+ candidate=$(mktemp "$(dirname -- "$target")/.setup-default.XXXXXXXX") || return 1
+ trap 'rm -f -- "$candidate"' EXIT
+ # Prefer the distro's complete config, if provided.
+ for source in /etc/niri/config.kdl /usr/share/doc/niri/default-config.kdl /usr/share/doc/niri/examples/config.kdl /usr/share/niri/default-config.kdl /usr/share/examples/niri/default-config.kdl; do
+  [[ -s $source ]] || continue
+  cp -- "$source" "$candidate" || continue
+  if grep -Eq '^[[:space:]]*binds[[:space:]]*\{' "$candidate" &&
+     grep -Eq '^[[:space:]]*input[[:space:]]*\{' "$candidate" &&
+     niri validate --config "$candidate"; then
+   chmod 644 "$candidate" && ln -- "$candidate" "$target" || return 1
+   echo "Prepared Niri config from $source"
+   return 0
+  fi
+ done
+ version=$(niri --version) || return 1
+ if [[ $version =~ ([0-9]+\.[0-9]+(\.[0-9]+)?) ]]; then
+  tag="v${BASH_REMATCH[1]}"
+ else
+  manual "Cannot determine matching Niri release: $version"; return 1
+ fi
+ echo "Downloading official Niri $tag default config"
+ fetch "https://raw.githubusercontent.com/niri-wm/niri/$tag/resources/default-config.kdl" "$candidate" || return 1
+ grep -Eq '^[[:space:]]*binds[[:space:]]*\{' "$candidate" &&
+ grep -Eq '^[[:space:]]*input[[:space:]]*\{' "$candidate" &&
+ niri validate --config "$candidate" || {
+  echo 'Default config failed validation; existing configuration untouched.'; return 1;
+ }
+ chmod 644 "$candidate" && ln -- "$candidate" "$target" || return 1
+ echo "Prepared Niri config: $target"
+)
 deyra() {
  local t rc
  case "$1" in niri|hyprland|mango) ;; *) return 1 ;; esac
+ if [[ $1 == niri ]]; then ensure_niri_config || return 1; fi
  t=$(mktemp -d) || return 1
  git clone --depth 1 https://github.com/zadrotov7000/Deyra-shell.git "$t/deyra" || return 1
  git -C "$t/deyra" rev-parse HEAD
