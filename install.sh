@@ -21,10 +21,11 @@ esac
 for cmd in sudo python3; do
  command -v "$cmd" >/dev/null || { echo "Install $cmd and configure sudo access first (see README)."; exit 1; }
 done
-source "$ROOT/lib/common.sh"
-source "$ROOT/lib/system.sh"
-source "$ROOT/lib/desktop.sh"
-source "$ROOT/lib/grub-theme.sh"
+for f in "$ROOT"/lib/*.sh; do bash -n "$f" || { echo "Invalid installer module: $f" >&2; exit 1; }; done
+source "$ROOT/lib/common.sh" || exit 1
+source "$ROOT/lib/system.sh" || exit 1
+source "$ROOT/lib/desktop.sh" || exit 1
+source "$ROOT/lib/grub-theme.sh" || exit 1
 header 'Your system. Your choice.'
 echo 'Collecting choices before modifying the system.'
 echo 'Existing filesystems, user files and boot partitions will not be reformatted.'
