@@ -51,7 +51,7 @@ PY
  printf 'GRUB_THEME="%s/theme.txt"\nGRUB_TERMINAL_OUTPUT=gfxterm\nGRUB_GFXMODE=auto\nGRUB_TIMEOUT_STYLE=menu\n' "$dest" > "$t/new.cfg"
  # Build and syntax-check a candidate before updating the active menu.
  sudo install -m 644 "$t/new.cfg" "$cfg" || return 1
- if ! sudo grub-mkconfig -o "$t/grub.cfg" || ! sudo grub-script-check "$t/grub.cfg" || ! grep -Fq "debian-setup-$id-" "$t/grub.cfg" || ! sudo update-grub; then
+ if ! sudo grub-mkconfig -o "$t/grub.cfg" || ! sudo grub-script-check "$t/grub.cfg" || ! sudo grep -Fq "debian-setup-$id-" "$t/grub.cfg" || ! sudo update-grub; then
   echo 'Theme activation failed; restoring previous settings.'
   if ((old)); then sudo cp -a "$t/previous.cfg" "$cfg"; else sudo rm -f "$cfg"; fi
   sudo update-grub || echo 'WARNING: GRUB regeneration failed; review before reboot.'
