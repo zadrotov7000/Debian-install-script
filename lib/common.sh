@@ -58,7 +58,7 @@ upstream() {
 backup() {
  local b="/var/backups/debian-setup/$(date +%Y%m%d-%H%M%S)" p
  sudo install -d -m 700 "$b" || return 1
- for p in /etc/apt /etc/fstab /etc/default/grub /etc/default/zramswap /etc/sddm.conf /etc/sddm.conf.d /etc/lightdm /etc/greetd /etc/X11/default-display-manager; do
+ for p in /etc/apt /etc/fstab /etc/default/grub /etc/default/grub.d /etc/default/zramswap /etc/sddm.conf /etc/sddm.conf.d /etc/lightdm /etc/greetd /etc/X11/default-display-manager; do
   if [[ -e $p ]]; then sudo cp -a --parents "$p" "$b" || return 1; fi
  done
  if [[ -d $HOME/.config ]]; then
