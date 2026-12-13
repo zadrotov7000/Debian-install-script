@@ -24,6 +24,7 @@ done
 source "$ROOT/lib/common.sh"
 source "$ROOT/lib/system.sh"
 source "$ROOT/lib/desktop.sh"
+source "$ROOT/lib/grub-theme.sh"
 header 'Your system. Your choice.'
 echo 'Collecting choices before modifying the system.'
 echo 'Existing filesystems, user files and boot partitions will not be reformatted.'
@@ -307,6 +308,32 @@ for n in "${pick[@]}"; do
   3) add 'rEFInd (manual review)' 'bootloader refind' ;;
  esac
 done
+
+if command -v update-grub >/dev/null && [[ -d /boot/grub ]]; then
+ choose 10 1 'GRUB theme' '
+ [1] Tela
+ [2] Vimix
+ [3] Stylish
+ [4] WhiteSur
+ [5] Catppuccin Latte
+ [6] Catppuccin Frappe
+ [7] Catppuccin Macchiato
+ [8] Catppuccin Mocha
+ [9] Minegrub
+ [10] Fallout'
+ case "${pick[0]}" in
+  1) add 'GRUB / Tela' 'grub_theme tela' ;;
+  2) add 'GRUB / Vimix' 'grub_theme vimix' ;;
+  3) add 'GRUB / Stylish' 'grub_theme stylish' ;;
+  4) add 'GRUB / WhiteSur' 'grub_theme whitesur' ;;
+  5) add 'GRUB / Catppuccin Latte' 'grub_theme latte' ;;
+  6) add 'GRUB / Catppuccin Frappe' 'grub_theme frappe' ;;
+  7) add 'GRUB / Catppuccin Macchiato' 'grub_theme macchiato' ;;
+  8) add 'GRUB / Catppuccin Mocha' 'grub_theme mocha' ;;
+  9) add 'GRUB / Minegrub' 'grub_theme minegrub' ;;
+ 10) add 'GRUB / Fallout' 'grub_theme fallout' ;;
+ esac
+fi
 
 add 'Verify initramfs, DKMS and existing GRUB' verify_system
 header 'Review installation plan'
