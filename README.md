@@ -42,7 +42,8 @@ Do not launch the installer as root. The program collects your choices, shows a 
 - KDE Plasma, GNOME, XFCE, Budgie, Niri, Hyprland, MangoWM, Sway and i3.
 - SDDM, GDM, LightDM and greetd + tuigreet.
 - Contextual shell and login theme menus, including Deyra Shell, Noctalia, DMS and 12 SDDM/LightDM theme choices.
-- 34 application entries, seven terminals, five kernel choices, GPU detection, graphics firmware, microcode, Wi-Fi firmware, audio, Bluetooth, printing, performance tools and SSD TRIM.
+- 42 application entries grouped by category, including eight selectable file managers, seven terminals, five kernel choices, GPU detection, graphics firmware, microcode, Wi-Fi firmware, audio, Bluetooth, printing, performance tools and SSD TRIM.
+- File managers: Dolphin, Nautilus, Thunar, Nemo, PCManFM, PCManFM-Qt, Caja and Ranger. Desktop environments and third-party shells may also install their own default file manager.
 - Automatic or custom ZRAM and disk swap, Bash/Zsh/Fish, terminal customization, and bootloader review.
 - Debian-inspired colored terminal menus, progress bar, confirmation screen, live package output, failure summary and log.
 
