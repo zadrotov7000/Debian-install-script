@@ -2,6 +2,8 @@
 # Common runtime. Loaded by install.sh.
 set -uo pipefail
 export LC_ALL=C.UTF-8
+# Debian's normal-user PATH may omit administrative commands.
+export PATH="$PATH:/usr/sbin:/sbin"
 STATE="$HOME/.local/state/debian-setup"
 LOG="$STATE/$(date +%Y%m%d-%H%M%S).log"
 RAM=$(awk '/MemTotal/ {printf "%d", ($2+1048575)/1048576}' /proc/meminfo)
@@ -40,7 +42,7 @@ apt_i() {
  if grep -q '^Remv ' <<< "$preview"; then echo "$preview"; echo 'Refusing package removals.'; return 1; fi
  sudo apt-get install -y --no-remove "$@"
 }
-apt_candidate() { apt-cache policy "$1" | grep -Eq 'Candidate: [^ (]'; }
+apt_candidate() { apt-cache policy "$1" | awk '/^[[:space:]]*Candidate:/ {if ($2 != "(none)" && NF >= 2) found=1} END {exit !found}'; }
 apt_first() { local p; for p in "$@"; do if apt_candidate "$p"; then apt_i "$p"; return $?; fi; done; return 1; }
 flat() { flatpak remote-info --user flathub "$1" >/dev/null && flatpak install --user -y flathub "$1"; }
 pac() { command -v pacstall >/dev/null && yesno "Install community package $1 via Pacstall" && pacstall -I "$1"; }
