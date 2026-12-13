@@ -89,3 +89,7 @@ lib/system.sh   Drivers, kernels, swap and boot checks
 lib/desktop.sh  Desktop, shell, theme integration
 SOURCES.md      Upstream source catalog
 ```
+
+## GRUB themes
+
+If GRUB is already installed, the installer offers Tela, Vimix, Stylish, WhiteSur, four Catppuccin variants, Minegrub and Fallout. Select 0 to keep existing settings. Themes are installed as graphical assets under `/boot/grub/themes`; a dedicated GRUB drop-in is used and the candidate configuration is checked before activation. No bootloader reinstallation is performed. Theme appearance and firmware resolution compatibility still require testing on real hardware. The four vinceliuice themes are generated at 1080p with automatic GRUB graphics mode; Minegrub is static.
