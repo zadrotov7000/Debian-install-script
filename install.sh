@@ -119,40 +119,47 @@ case "$dm" in
  13) add 'greetd + tuigreet' 'set_dm greetd' ;;
  0) echo 'No explicit display manager selected. DE package dependencies may still install one.' ;;
 esac
-choose 34 0 'Applications' ' [1] Firefox
- [2] Chromium
- [3] Brave
- [4] Google Chrome
- [5] Steam
- [6] Lutris
- [7] Heroic Games Launcher
- [8] PortProton
- [9] ProtonUp-Qt
- [10] Sober
+choose 42 0 'Applications' '
+ BROWSERS
+ [1] Firefox               [2] Chromium
+ [3] Brave                 [4] Google Chrome
+
+ GAMING
+ [5] Steam                 [6] Lutris
+ [7] Heroic Games Launcher [8] PortProton
+ [9] ProtonUp-Qt           [10] Sober
  [11] Eclipse
- [12] VS Code
- [13] VSCodium
- [14] Geany
- [15] Neovim
- [16] Discord
- [17] Vesktop
+
+ DEVELOPMENT
+ [12] VS Code              [13] VSCodium
+ [14] Geany                [15] Neovim
+
+ COMMUNICATION
+ [16] Discord              [17] Vesktop
  [18] Telegram
- [19] OBS Studio
- [20] VLC
- [21] Spotify
- [22] GIMP
- [23] Kdenlive
- [24] Fastfetch
- [25] Btop
- [26] Flatseal
- [27] Mission Center
- [28] GParted
- [29] Synaptic
- [30] LibreOffice
+
+ AUDIO & VIDEO
+ [19] OBS Studio           [20] VLC
+ [21] Spotify              [23] Kdenlive
  [31] Riffy (source pending)
- [32] Krita
- [33] Inkscape
- [34] Blender'
+
+ GRAPHICS & DESIGN
+ [22] GIMP                 [32] Krita
+ [33] Inkscape             [34] Blender
+
+ SYSTEM UTILITIES
+ [24] Fastfetch            [25] Btop
+ [26] Flatseal             [27] Mission Center
+ [28] GParted              [29] Synaptic
+
+ OFFICE
+ [30] LibreOffice
+
+ FILE MANAGERS
+ [35] Dolphin              [36] Nautilus
+ [37] Thunar               [38] Nemo
+ [39] PCManFM              [40] PCManFM-Qt
+ [41] Caja                 [42] Ranger (terminal)'
 for n in "${pick[@]}"; do
  case "$n" in
   1) add 'Firefox' 'apt_i firefox-esr' ;;
@@ -189,6 +196,14 @@ for n in "${pick[@]}"; do
   32) add 'Krita' 'apt_i krita' ;;
   33) add 'Inkscape' 'apt_i inkscape' ;;
   34) add 'Blender' 'apt_i blender' ;;
+  35) add 'Dolphin' 'apt_i dolphin' ;;
+  36) add 'Nautilus' 'apt_i nautilus' ;;
+  37) add 'Thunar' 'apt_i thunar' ;;
+  38) add 'Nemo' 'apt_i nemo' ;;
+  39) add 'PCManFM' 'apt_i pcmanfm' ;;
+  40) add 'PCManFM-Qt' 'apt_i pcmanfm-qt' ;;
+  41) add 'Caja' 'apt_i caja' ;;
+  42) add 'Ranger' 'apt_i ranger' ;;
  esac
 done
 choose 7 0 'Terminals' ' [1] Kitty
