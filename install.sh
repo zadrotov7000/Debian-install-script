@@ -164,7 +164,7 @@ for n in "${pick[@]}"; do
   8) add 'PortProton' 'flat ru.linux_gaming.PortProton' ;;
   9) add 'ProtonUp-Qt' 'flat net.davidotek.pupgui2' ;;
   10) add 'Sober' 'flat org.vinegarhq.Sober' ;;
-  11) add 'Eclipse' 'flat io.github.kuenec.Eclipse' ;;
+  11) add 'Eclipse' 'flatpak install --user -y https://kuenec.github.io/Eclipse/io.github.kuenec.Eclipse.flatpakref' ;;
   12) add 'VS Code' 'flat com.visualstudio.code' ;;
   13) add 'VSCodium' 'flat com.vscodium.codium' ;;
   14) add 'Geany' 'apt_i geany' ;;
@@ -177,7 +177,7 @@ for n in "${pick[@]}"; do
   21) add 'Spotify' 'flat com.spotify.Client' ;;
   22) add 'GIMP' 'apt_i gimp' ;;
   23) add 'Kdenlive' 'flat org.kde.kdenlive' ;;
-  24) add 'Fastfetch' 'apt_first fastfetch' ;;
+  24) add 'Fastfetch' 'apt_i fastfetch' ;;
   25) add 'Btop' 'apt_i btop' ;;
   26) add 'Flatseal' 'flat com.github.tchx84.Flatseal' ;;
   27) add 'Mission Center' 'flat io.missioncenter.MissionCenter' ;;
@@ -295,7 +295,7 @@ for n in "${pick[@]}"; do
  case "$n" in
   1) add 'Starship' 'starship_setup' ;;
   2) add 'Oh My Zsh' 'ohmyzsh' ;;
-  3) add 'Fastfetch' 'apt_first fastfetch' ;;
+  3) add 'Fastfetch' 'apt_i fastfetch' ;;
  esac
 done
 choose 3 1 'Bootloader' ' [1] GRUB (refresh existing)
