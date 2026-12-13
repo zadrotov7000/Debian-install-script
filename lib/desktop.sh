@@ -8,7 +8,12 @@ dux_repo() {
 wm() {
  case "$1" in
  niri) if command -v niri >/dev/null; then return 0; fi
-  apt_i -t trixie-backports niri || apt_i niri || { dux_repo && apt_i niri; } || pac niri ;;
+  # Binary packages only: never silently compile Niri through Pacstall.
+  if apt_candidate niri && apt_i niri && command -v niri >/dev/null; then return 0; fi
+  echo 'Trying the official Dux Labs binary package repository for Debian 13.'
+  if dux_repo && apt_i niri && command -v niri >/dev/null; then return 0; fi
+  apt-cache policy niri
+  manual 'No usable Niri binary installed. Compilation disabled; review APT errors above.' ;;
  hyprland) apt_i -t trixie-backports hyprland || apt_first hyprland ;;
  mango) if command -v mango >/dev/null; then return 0; fi
   apt_first mangowm mangowc || { dux_repo && apt_first mangowm mangowc; } ||
