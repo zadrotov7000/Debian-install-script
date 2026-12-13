@@ -8,12 +8,18 @@ dux_repo() {
 wm() {
  case "$1" in
  niri) if command -v niri >/dev/null; then return 0; fi
-  # Binary packages only: never silently compile Niri through Pacstall.
+  # Prefer binary packages; compilation is an explicit fallback.
   if apt_candidate niri && apt_i niri && command -v niri >/dev/null; then return 0; fi
   echo 'Trying the official Dux Labs binary package repository for Debian 13.'
   if dux_repo && apt_i niri && command -v niri >/dev/null; then return 0; fi
   apt-cache policy niri
-  manual 'No usable Niri binary installed. Compilation disabled; review APT errors above.' ;;
+  echo 'No usable Niri binary installed. Review the APT errors above.'
+  echo 'Pacstall may compile Niri from source and take a long time.'
+  if command -v pacstall >/dev/null && yesno 'Fall back to building Niri with Pacstall'; then
+   pacstall -I niri && command -v niri >/dev/null
+  else
+   manual 'Niri binary unavailable; Pacstall fallback skipped.'
+  fi ;;
  hyprland) apt_i -t trixie-backports hyprland || apt_first hyprland ;;
  mango) if command -v mango >/dev/null; then return 0; fi
   apt_first mangowm mangowc || { dux_repo && apt_first mangowm mangowc; } ||
